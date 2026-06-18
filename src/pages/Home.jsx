@@ -97,7 +97,7 @@ const Home = () => {
                   className="relative z-20 rounded-3xl overflow-hidden border-4 border-white/10 shadow-2xl"
                 >
                   <img 
-                    src="/hero-students.jpg" 
+                    src="./hero-students.jpg" 
                     alt="Mount Summer Convent School Students" 
                     className="w-full h-auto object-cover"
                   />
@@ -213,7 +213,7 @@ const Home = () => {
             >
               <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                 <img 
-                  src="/director.png" 
+                  src="./director.png" 
                   alt="Director" 
                   className="w-40 h-40 object-cover rounded-full border-4 border-primary/10 shadow-xl shrink-0 object-top"
                 />
@@ -238,7 +238,7 @@ const Home = () => {
             >
               <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                 <img 
-                  src="/principal.png" 
+                  src="./principal.png" 
                   alt="Principal" 
                   className="w-40 h-40 object-cover rounded-full border-4 border-primary/10 shadow-xl shrink-0 object-top"
                 />

@@ -36,7 +36,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3">
-            <img src="/logo.png" alt="School Logo" className="h-12 md:h-16 w-auto object-contain" />
+            <img src="./logo.png" alt="School Logo" className="h-12 md:h-16 w-auto object-contain" />
             <div className="flex flex-col hidden sm:flex">
               <span className={`font-bold font-heading text-lg md:text-xl leading-tight tracking-wide ${isScrolled ? 'text-primary' : 'text-white'}`}>
                 MOUNT SUMMER

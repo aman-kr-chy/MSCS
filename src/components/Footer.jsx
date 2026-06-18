@@ -10,7 +10,7 @@ const Footer = () => {
           {/* About */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <img src="/logo.png" alt="School Logo" className="h-16 w-auto object-contain bg-white rounded-full p-1" />
+              <img src="./logo.png" alt="School Logo" className="h-16 w-auto object-contain bg-white rounded-full p-1" />
             </div>
             <p className="mb-6 leading-relaxed">
               Nurturing minds, building character, and empowering the next generation of leaders through quality education and holistic development.

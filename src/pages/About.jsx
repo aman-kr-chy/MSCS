@@ -146,7 +146,7 @@ const About = () => {
             <div className="flex flex-col gap-6 bg-white/5 p-8 md:p-10 rounded-3xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-colors duration-300">
               <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                 <img 
-                  src="/director.png" 
+                  src="./director.png" 
                   alt="Director" 
                   className="w-40 h-40 object-cover rounded-full border-4 border-white/20 shadow-2xl shrink-0 object-top"
                 />
@@ -164,7 +164,7 @@ const About = () => {
             <div className="flex flex-col gap-6 bg-white/5 p-8 md:p-10 rounded-3xl backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-colors duration-300">
               <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
                 <img 
-                  src="/principal.png" 
+                  src="./principal.png" 
                   alt="Principal" 
                   className="w-40 h-40 object-cover rounded-full border-4 border-white/20 shadow-2xl shrink-0 object-top"
                 />
