@@ -399,7 +399,7 @@ const Home = () => {
             {[1, 2, 3, 4, 5].map((num) => (
               <img 
                 key={`img1-${num}`} 
-                src={`/img${num}.jpg`} 
+                src={`./img${num}.jpg`} 
                 alt={`Campus Life ${num}`} 
                 className="w-72 h-52 md:w-96 md:h-64 object-cover rounded-2xl shadow-xl border-2 border-white/10 shrink-0 hover:scale-[1.02] transition-transform duration-300"
               />
@@ -408,7 +408,7 @@ const Home = () => {
             {[1, 2, 3, 4, 5].map((num) => (
               <img 
                 key={`img2-${num}`} 
-                src={`/img${num}.jpg`} 
+                src={`./img${num}.jpg`} 
                 alt={`Campus Life ${num}`} 
                 className="w-72 h-52 md:w-96 md:h-64 object-cover rounded-2xl shadow-xl border-2 border-white/10 shrink-0 hover:scale-[1.02] transition-transform duration-300"
               />

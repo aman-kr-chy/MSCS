@@ -63,7 +63,7 @@ export const toppersData = [
     achievement: 'Class 12th Board Topper', 
     score: '98.6%',
     quote: '"Mount Summer Convent School provided me with the perfect environment to focus on my studies. The teachers were incredibly supportive and always available to clear my doubts."',
-    image: '/class-12-topper.jpg' 
+    image: './class-12-topper.jpg' 
   },
   { 
     id: 2, 
@@ -71,7 +71,7 @@ export const toppersData = [
     achievement: 'Class 10th Board Topper', 
     score: '99.2%',
     quote: '"The foundation I received here is unparalleled. The emphasis on both academics and character building helped me achieve this milestone with confidence."',
-    image: '/class-10-topper.jpg' 
+    image: './class-10-topper.jpg' 
   },
   { 
     id: 3, 
@@ -79,7 +79,7 @@ export const toppersData = [
     achievement: 'JEE Mains Topper', 
     score: '99.98 Percentile',
     quote: '"The competitive yet nurturing atmosphere at Mount Summer was crucial for my JEE preparation. The advanced labs and dedicated faculty made all the difference."',
-    image: '/jee-mains-topper.jpg' 
+    image: './jee-mains-topper.jpg' 
   },
   { 
     id: 4, 
@@ -87,7 +87,7 @@ export const toppersData = [
     achievement: 'NEET Topper', 
     score: '715/720',
     quote: '"The rigorous curriculum and continuous testing gave me the exact simulation I needed for NEET. The teachers were my pillars of strength throughout."',
-    image: '/neet-topper.jpg' 
+    image: './neet-topper.jpg' 
   },
 ];
 
