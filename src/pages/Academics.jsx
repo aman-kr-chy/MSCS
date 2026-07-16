@@ -91,29 +91,29 @@ const Academics = () => {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
           >
-            <h3 className="text-3xl md:text-4xl font-bold text-secondary uppercase tracking-widest font-heading inline-block relative">
+            <h3 className="text-3xl md:text-4xl font-bold text-[#1E3A8A] uppercase tracking-widest font-heading inline-block relative">
               CALENDAR 2026-2027
-              <span className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-secondary"></span>
+              <span className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-[#1E3A8A] rounded-full"></span>
             </h3>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-5xl mx-auto">
             {/* Academics Box */}
             <motion.div 
-              className="bg-white rounded-xl border border-secondary/30 p-6 shadow-lg shadow-secondary/5"
+              className="bg-white rounded-2xl p-6 shadow-soft"
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <div className="bg-[#FFF8F0] rounded-lg py-4 mb-6 text-center">
-                <h4 className="text-xl font-black text-secondary uppercase tracking-widest font-heading">ACADEMICS</h4>
+              <div className="bg-gradient-to-r from-[#1E3A8A] to-[#3B82F6] rounded-xl py-4 mb-6 text-center shadow-md">
+                <h4 className="text-xl font-bold text-white uppercase tracking-widest font-heading">ACADEMICS</h4>
               </div>
               <div className="space-y-4">
                 {calendarData.academics.map((item) => (
-                  <div key={item.id} className="bg-slate-50 border border-slate-100 rounded-lg p-4 flex justify-between items-center hover:shadow-md transition-shadow">
+                  <div key={item.id} className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex justify-between items-center hover:bg-slate-100 transition-colors">
                     <span className="font-bold text-slate-800 text-sm md:text-base">{item.event}</span>
-                    <span className="bg-secondary text-white text-xs md:text-sm font-bold py-1.5 px-4 rounded-full whitespace-nowrap shadow-sm">
+                    <span className="bg-[#16A34A] text-white text-xs md:text-sm font-bold py-1.5 px-4 rounded-full whitespace-nowrap shadow-sm">
                       {item.date}
                     </span>
                   </div>
@@ -123,26 +123,90 @@ const Academics = () => {
 
             {/* Holidays & Events Box */}
             <motion.div 
-              className="bg-white rounded-xl border border-secondary/30 p-6 shadow-lg shadow-secondary/5"
+              className="bg-white rounded-2xl p-6 shadow-soft"
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              <div className="bg-[#FFF8F0] rounded-lg py-4 mb-6 text-center">
-                <h4 className="text-xl font-black text-secondary uppercase tracking-widest font-heading">HOLIDAYS & EVENTS</h4>
+              <div className="bg-gradient-to-r from-[#1E3A8A] to-[#3B82F6] rounded-xl py-4 mb-6 text-center shadow-md">
+                <h4 className="text-xl font-bold text-white uppercase tracking-widest font-heading">HOLIDAYS & EVENTS</h4>
               </div>
               <div className="space-y-4">
                 {calendarData.holidays.map((item) => (
-                  <div key={item.id} className="bg-slate-50 border border-slate-100 rounded-lg p-4 flex justify-between items-center hover:shadow-md transition-shadow">
+                  <div key={item.id} className="bg-slate-50 border border-slate-100 rounded-xl p-4 flex justify-between items-center hover:bg-slate-100 transition-colors">
                     <span className="font-bold text-slate-800 text-sm md:text-base">{item.event}</span>
-                    <span className="bg-secondary text-white text-xs md:text-sm font-bold py-1.5 px-4 rounded-full whitespace-nowrap shadow-sm">
+                    <span className="bg-[#16A34A] text-white text-xs md:text-sm font-bold py-1.5 px-4 rounded-full whitespace-nowrap shadow-sm">
                       {item.date}
                     </span>
                   </div>
                 ))}
               </div>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tentative Examination Dates Section */}
+      <section className="py-20 bg-slate-50 relative z-20">
+        <div className="container mx-auto px-4">
+          <motion.div 
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+          >
+            <h3 className="text-3xl md:text-4xl font-bold text-slate-900 font-heading inline-block relative">
+              Tentative Examination Dates
+              <span className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-0.5 bg-primary"></span>
+            </h3>
+          </motion.div>
+
+          <div className="max-w-5xl mx-auto bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-6 md:p-8">
+            <div className="mb-6">
+              <span className="inline-flex items-center gap-2 bg-[#16A34A]/10 text-[#15803D] text-xs font-bold px-4 py-2 rounded-full uppercase tracking-wider border border-[#16A34A]/30">
+                <span role="img" aria-label="pencil">✏️</span> ASSESSMENT SCHEDULE
+              </span>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+              <table className="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                  <tr className="bg-gradient-to-r from-[#1E3A8A] to-[#3B82F6] text-white">
+                    <th className="py-4 px-8 font-bold text-xs uppercase tracking-wider w-28">SL. NO.</th>
+                    <th className="py-4 px-8 font-bold text-xs uppercase tracking-wider">EXAMINATION</th>
+                    <th className="py-4 px-8 font-bold text-xs uppercase tracking-wider">DATE OF EXAMINATION</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    { sl: '01', exam: 'P.A. - I', date: '20-05-2026 to 24-05-2026' },
+                    { sl: '02', exam: 'P.A. - II', date: '07-08-2026 to 13-08-2026' },
+                    { sl: '03', exam: 'Half Yearly Examination', date: '20-09-2026 to 26-09-2026' },
+                    { sl: '04', exam: 'P.A. - III', date: '25-11-2026 to 29-11-2026' },
+                    { sl: '05', exam: 'P.A. - IV', date: '20-01-2027 to 24-01-2027' },
+                    { sl: '06', exam: 'Final Examination', date: '10-03-2027 to 20-03-2027' },
+                  ].map((row, i) => (
+                    <tr key={i} className="hover:bg-slate-50 transition-colors bg-white">
+                      <td className="py-5 px-8">
+                        <div className="w-8 h-8 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                          {row.sl}
+                        </div>
+                      </td>
+                      <td className="py-5 px-8 text-slate-700 font-bold text-sm">
+                        {row.exam}
+                      </td>
+                      <td className="py-5 px-8">
+                        <span className="inline-block bg-[#F97316]/10 text-[#EA580C] border border-[#F97316]/30 font-bold text-xs py-2 px-6 rounded-full shadow-sm">
+                          {row.date}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>

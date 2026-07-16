@@ -64,11 +64,9 @@ const Navbar = () => {
             ))}
             <Link 
               to="/admissions" 
-              className={`px-5 py-2 rounded-full font-bold transition-transform hover:scale-105 ${
-                isScrolled ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-secondary text-primary hover:bg-secondary-light'
-              }`}
+              className="px-6 py-2.5 rounded-full font-bold transition-all hover:scale-105 bg-[#F97316] text-white hover:bg-[#EA580C] shadow-[0_4px_14px_rgba(249,115,22,0.4)]"
             >
-              Apply Now
+              Enroll Now
             </Link>
           </nav>
 
@@ -102,9 +100,9 @@ const Navbar = () => {
           ))}
           <Link 
             to="/admissions" 
-            className="bg-primary text-white text-center py-3 rounded-md font-bold mt-2"
+            className="bg-[#F97316] text-white text-center py-3 rounded-xl font-bold mt-2 shadow-soft hover:bg-[#EA580C] transition-colors"
           >
-            Apply for Admission
+            Enroll Now
           </Link>
         </nav>
       </div>

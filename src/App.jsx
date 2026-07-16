@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import PageTransition from './components/PageTransition';
 import ScrollProgress from './components/ScrollProgress';
+import ScrollToTop from './components/ScrollToTop';
 
 // Page Placeholders (We will implement these shortly)
 import Home from './pages/Home';
@@ -35,16 +36,23 @@ const AnimatedRoutes = () => {
   );
 };
 
+const ConditionalFooter = () => {
+  const location = useLocation();
+  if (location.pathname === '/admissions') return null;
+  return <Footer />;
+};
+
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <div className="flex flex-col min-h-screen">
         <ScrollProgress />
         <Navbar />
         <main className="flex-grow pt-[72px]"> {/* Add padding-top to account for fixed navbar */}
           <AnimatedRoutes />
         </main>
-        <Footer />
+        <ConditionalFooter />
       </div>
     </Router>
   );

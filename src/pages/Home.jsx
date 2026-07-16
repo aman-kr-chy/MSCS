@@ -1,13 +1,138 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, ChevronRight, Star, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, Calendar, ChevronRight, Star, X, CheckCircle, ShieldCheck, Monitor, Globe } from 'lucide-react';
+import { motion, AnimatePresence, useInView, useMotionValue, useTransform, useScroll } from 'framer-motion';
 import { statsData, highlightsData, newsData, toppersData } from '../data/mockData';
 import Tilt from 'react-parallax-tilt';
+import { useRef, useEffect } from 'react';
+
+function Counter({ end, suffix }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (isInView) {
+      let startTimestamp = null;
+      const duration = 2500;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        setCount(Math.floor(progress * end));
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+  }, [isInView, end]);
+
+  return <span ref={ref}>{count}{suffix}</span>;
+}
+
+function SpotlightCard({ item }) {
+  const divRef = useRef(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [opacity, setOpacity] = useState(0);
+
+  const handleMouseMove = (e) => {
+    if (!divRef.current || isFocused) return;
+    const div = divRef.current;
+    const rect = div.getBoundingClientRect();
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  const handleFocus = () => { setIsFocused(true); setOpacity(1); };
+  const handleBlur = () => { setIsFocused(false); setOpacity(0); };
+  const handleMouseEnter = () => setOpacity(1);
+  const handleMouseLeave = () => setOpacity(0);
+
+  return (
+    <Tilt
+      tiltMaxAngleX={10}
+      tiltMaxAngleY={10}
+      scale={1.02}
+      transitionSpeed={2500}
+      className="relative overflow-hidden rounded-2xl p-8 group h-full glass-premium hover:border-primary/40 transition-all duration-300 hover:-translate-y-2"
+    >
+      <div 
+        ref={divRef}
+        onMouseMove={handleMouseMove}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className="absolute inset-0 z-0 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(30, 58, 138, 0.08), transparent 40%)`,
+          opacity
+        }}
+      />
+      <div className="relative z-10 pointer-events-none">
+        <div className="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center text-primary mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+          {item.icon}
+        </div>
+        <h4 className="text-xl font-bold text-slate-900 mb-3 font-heading">{item.title}</h4>
+        <p className="text-slate-600 text-sm leading-relaxed">{item.description}</p>
+      </div>
+    </Tilt>
+  );
+}
+
+function MagneticWrapper({ children, className }) {
+  const ref = useRef(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  const handleMouse = (e) => {
+    if (!ref.current) return;
+    const { clientX, clientY } = e;
+    const { height, width, left, top } = ref.current.getBoundingClientRect();
+    const middleX = clientX - (left + width / 2);
+    const middleY = clientY - (top + height / 2);
+    setPosition({ x: middleX * 0.2, y: middleY * 0.2 });
+  };
+
+  const reset = () => setPosition({ x: 0, y: 0 });
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouse}
+      onMouseLeave={reset}
+      animate={{ x: position.x, y: position.y }}
+      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 const Home = () => {
   const [selectedNews, setSelectedNews] = useState(null);
   const [showAllNews, setShowAllNews] = useState(false);
+
+  // Mouse Parallax for Hero
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+    mouseX.set((clientX / innerWidth) * 2 - 1);
+    mouseY.set((clientY / innerHeight) * 2 - 1);
+  };
+
+  const floatX = useTransform(mouseX, [-1, 1], [-20, 20]);
+  const floatY = useTransform(mouseY, [-1, 1], [-20, 20]);
+  const floatXReverse = useTransform(mouseX, [-1, 1], [20, -20]);
+  const floatYReverse = useTransform(mouseY, [-1, 1], [20, -20]);
+
+  // Scroll Parallax for sections
+  const { scrollYProgress } = useScroll();
+  const yParallaxFast = useTransform(scrollYProgress, [0, 1], [0, -200]);
+  const yParallaxSlow = useTransform(scrollYProgress, [0, 1], [0, -100]);
 
   // Animation variants
   const fadeInUp = {
@@ -25,57 +150,94 @@ const Home = () => {
     }
   };
 
+  const letterVariants = {
+    hidden: { opacity: 0, y: 50, rotateX: -90 },
+    visible: { 
+      opacity: 1, 
+      y: 0, 
+      rotateX: 0,
+      transition: { duration: 0.8, ease: [0.2, 0.65, 0.3, 0.9] }
+    }
+  };
+
+  const textRevealContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.05, delayChildren: 0.2 }
+    }
+  };
+
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-primary via-primary-dark to-slate-900 pt-20">
-        {/* Decorative Background Elements */}
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-secondary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-primary-light/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4"></div>
+      <section 
+        className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-primary via-primary-dark to-slate-900 pt-20"
+        onMouseMove={handleMouseMove}
+      >
+        {/* Dynamic Mesh Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div 
+            animate={{ 
+              scale: [1, 1.2, 1],
+              rotate: [0, 90, 0],
+              opacity: [0.3, 0.5, 0.3]
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="absolute top-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-primary/40 rounded-full blur-[120px]"
+          />
+          <motion.div 
+            animate={{ 
+              scale: [1, 1.5, 1],
+              rotate: [0, -90, 0],
+              opacity: [0.2, 0.4, 0.2]
+            }}
+            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+            className="absolute bottom-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-secondary/30 rounded-full blur-[100px]"
+          />
+        </div>
 
         <div className="container mx-auto px-4 z-10">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
             
             {/* Text Content */}
             <motion.div 
-              className="lg:w-1/2 text-center lg:text-left text-white"
+              className="lg:w-1/2 text-center lg:text-left text-white relative z-10"
               initial="hidden"
               animate="visible"
               variants={staggerContainer}
             >
-              <motion.span variants={fadeInUp} className="inline-block py-1.5 px-4 rounded-full bg-secondary/20 text-secondary font-bold text-sm mb-6 border border-secondary/30 backdrop-blur-md shadow-[0_0_15px_rgba(245,158,11,0.3)]">
-                Welcome to Excellence
+              <motion.span variants={fadeInUp} className="inline-block py-1.5 px-4 rounded-full bg-[#F97316]/10 text-[#FB923C] font-bold text-sm mb-6 border border-[#F97316]/20 backdrop-blur-md shadow-soft">
+                Admissions Open for 2026–27 | CBSE Curriculum
               </motion.span>
-              <motion.h1 variants={fadeInUp} className="text-5xl md:text-6xl lg:text-7xl font-bold font-heading mb-6 leading-tight">
-                Learning Today, <br className="hidden lg:block"/> Leading <span className="text-secondary relative inline-block">
-                  <motion.span
-                    animate={{ color: ["#EC4899", "#A855F7", "#EC4899"] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    Tomorrow
-                  </motion.span>
-                  <motion.svg 
-                    initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 2.5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse", repeatDelay: 3 }}
-                    className="absolute w-full h-3 -bottom-1 left-0 text-purple-500/70" 
-                    viewBox="0 0 100 10" 
-                    preserveAspectRatio="none"
-                  >
-                    <motion.path d="M0 5 Q 50 10 100 5" fill="none" stroke="currentColor" strokeWidth="3"/>
-                  </motion.svg>
-                </span>
+              <motion.h1 
+                variants={fadeInUp} 
+                className="text-4xl md:text-5xl lg:text-6xl font-bold font-heading mb-6 leading-tight text-white"
+              >
+                Building Bright Futures Through Excellence in Education
               </motion.h1>
-              <motion.p variants={fadeInUp} className="text-lg md:text-xl text-slate-300 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Mount Summer Convent School empowers students with knowledge, character, and skills for a bright future. Experience education that goes beyond textbooks.
+              <motion.p variants={fadeInUp} className="text-lg md:text-xl text-slate-300 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-sans">
+                Experience a smart learning environment that empowers students with knowledge, character, and skills for a bright future.
               </motion.p>
-              <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Link to="/admissions" className="bg-secondary text-primary font-bold py-4 px-8 rounded-full hover:bg-white hover:text-primary transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2">
-                  Apply for Admission <ArrowRight size={20} />
-                </Link>
-                <Link to="/about" className="bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold py-4 px-8 rounded-full hover:bg-white/20 transition-all flex items-center justify-center">
-                  Discover More
-                </Link>
+              <motion.div variants={fadeInUp} className="flex flex-wrap justify-center lg:justify-start gap-4">
+                <MagneticWrapper>
+                  <Link to="/admissions" className="bg-[#F97316] text-white font-bold py-4 px-8 rounded-full hover:bg-[#EA580C] transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(249,115,22,0.4)] flex items-center gap-2 group">
+                    Enroll Now <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </MagneticWrapper>
+                <MagneticWrapper>
+                  <Link to="/contact" className="bg-white/10 border-2 border-white/30 text-white font-bold py-3.5 px-8 rounded-full hover:bg-white/20 backdrop-blur-md transition-all shadow-lg flex items-center justify-center">
+                    Book Campus Visit
+                  </Link>
+                </MagneticWrapper>
+              </motion.div>
+              
+              {/* Trust Badges */}
+              <motion.div variants={fadeInUp} className="mt-12 flex flex-wrap justify-center lg:justify-start gap-5 text-sm font-medium text-slate-300">
+                <div className="flex items-center gap-2"><CheckCircle size={18} className="text-secondary-light"/> Experienced Faculty</div>
+                <div className="flex items-center gap-2"><ShieldCheck size={18} className="text-secondary-light"/> Safe Campus</div>
+                <div className="flex items-center gap-2"><Monitor size={18} className="text-secondary-light"/> Smart Classrooms</div>
+                <div className="flex items-center gap-2"><Globe size={18} className="text-secondary-light"/> Digital Learning</div>
               </motion.div>
             </motion.div>
 
@@ -94,7 +256,7 @@ const Home = () => {
                 <motion.div 
                   animate={{ y: [-15, 15, -15] }}
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                  className="relative z-20 rounded-3xl overflow-hidden border-4 border-white/10 shadow-2xl"
+                  className="relative z-20 rounded-2xl overflow-hidden border-4 border-white/10 shadow-2xl"
                 >
                   <img 
                     src="./hero-students.jpg" 
@@ -118,13 +280,14 @@ const Home = () => {
 
                 {/* Floating Element 2 - Book icon */}
                 <motion.div 
-                  animate={{ y: [10, -10, 10], rotate: [0, 5, 0] }}
+                  style={{ x: floatX, y: floatYReverse }}
+                  animate={{ rotate: [0, 5, 0] }}
                   whileHover={{ scale: 1.1, zIndex: 40 }}
                   whileTap={{ scale: 0.95 }}
                   drag
                   dragConstraints={{ top: -30, left: -30, right: 30, bottom: 30 }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute -top-10 -right-4 md:-right-10 z-30 bg-white p-4 rounded-2xl shadow-xl border border-slate-100 cursor-grab active:cursor-grabbing"
+                  transition={{ rotate: { duration: 5, repeat: Infinity, ease: "easeInOut" }, scale: { duration: 0.2 } }}
+                  className="absolute -top-10 -right-4 md:-right-10 z-30 bg-white/90 backdrop-blur-xl p-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 cursor-grab active:cursor-grabbing"
                 >
                   <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
@@ -135,13 +298,14 @@ const Home = () => {
 
                 {/* Floating Element 3 - Achievement */}
                 <motion.div 
-                  animate={{ y: [-10, 10, -10], x: [-5, 5, -5] }}
+                  style={{ x: floatXReverse, y: floatY }}
+                  animate={{ rotate: [0, -5, 0] }}
                   whileHover={{ scale: 1.1, zIndex: 40 }}
                   whileTap={{ scale: 0.95 }}
                   drag
                   dragConstraints={{ top: -30, left: -30, right: 30, bottom: 30 }}
-                  transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-                  className="absolute -bottom-10 -left-4 md:-left-10 z-30 bg-white p-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-4 cursor-grab active:cursor-grabbing"
+                  transition={{ rotate: { duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }, scale: { duration: 0.2 } }}
+                  className="absolute -bottom-10 -left-4 md:-left-10 z-30 bg-white/90 backdrop-blur-xl p-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 flex items-center gap-4 cursor-grab active:cursor-grabbing"
                 >
                   <div className="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
@@ -179,7 +343,9 @@ const Home = () => {
                 <div className="w-16 h-16 mx-auto bg-primary/5 rounded-full flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300 mb-4">
                   {stat.icon}
                 </div>
-                <h3 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2 font-heading">{stat.number}</h3>
+                <h3 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2 font-heading">
+                  <Counter end={stat.number} suffix={stat.suffix} />
+                </h3>
                 <p className="text-slate-500 font-medium">{stat.label}</p>
               </motion.div>
             ))}
@@ -205,7 +371,7 @@ const Home = () => {
             
             {/* Director Message */}
             <motion.div 
-              className="flex flex-col gap-6 bg-white p-8 md:p-10 rounded-3xl shadow-lg border border-slate-100 hover:-translate-y-1 transition-transform duration-300"
+              className="flex flex-col gap-6 bg-white p-8 md:p-10 rounded-2xl shadow-lg border border-slate-100 hover:-translate-y-1 transition-transform duration-300"
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -230,7 +396,7 @@ const Home = () => {
 
             {/* Principal Message */}
             <motion.div 
-              className="flex flex-col gap-6 bg-white p-8 md:p-10 rounded-3xl shadow-lg border border-slate-100 hover:-translate-y-1 transition-transform duration-300"
+              className="flex flex-col gap-6 bg-white p-8 md:p-10 rounded-2xl shadow-lg border border-slate-100 hover:-translate-y-1 transition-transform duration-300"
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -243,7 +409,7 @@ const Home = () => {
                   className="w-40 h-40 object-cover rounded-full border-4 border-primary/10 shadow-xl shrink-0 object-top"
                 />
                 <div className="text-center sm:text-left">
-                  <h4 className="text-2xl font-bold font-heading text-primary mb-1">Respected Principal</h4>
+                  <h4 className="text-2xl font-bold font-heading text-primary mb-1">Vice Principal</h4>
                   <p className="text-slate-500 font-medium mb-4 text-sm">Mount Summer Convent School</p>
                   <p className="text-slate-600 italic leading-relaxed text-sm relative">
                     <span className="text-4xl text-secondary opacity-50 absolute -top-4 -left-2">"</span>
@@ -274,20 +440,9 @@ const Home = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
+                className="h-full"
               >
-                <Tilt
-                  tiltMaxAngleX={10}
-                  tiltMaxAngleY={10}
-                  scale={1.02}
-                  transitionSpeed={2500}
-                  className="bg-slate-50 rounded-2xl p-8 border border-slate-100 hover:shadow-xl hover:border-primary/20 transition-all duration-300 group h-full"
-                >
-                  <div className="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center text-primary mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                    {item.icon}
-                  </div>
-                  <h4 className="text-xl font-bold text-slate-900 mb-3 font-heading">{item.title}</h4>
-                  <p className="text-slate-600 text-sm leading-relaxed">{item.description}</p>
-                </Tilt>
+                <SpotlightCard item={item} />
               </motion.div>
             ))}
           </div>
@@ -320,7 +475,7 @@ const Home = () => {
                   tiltMaxAngleY={8}
                   scale={1.03}
                   transitionSpeed={2500}
-                  className="rounded-3xl overflow-hidden shadow-lg border border-slate-100 relative group h-[450px] cursor-pointer hover:shadow-2xl transition-all duration-300"
+                  className="rounded-2xl overflow-hidden shadow-lg border border-slate-100 relative group h-[450px] cursor-pointer hover:shadow-2xl transition-all duration-300"
                 >
                   {/* Full Image */}
                   <img 
@@ -443,26 +598,30 @@ const Home = () => {
             {newsData.map((news, index) => (
               <motion.div 
                 key={news.id} 
-                className="bg-slate-50 rounded-2xl p-8 hover:bg-primary hover:text-white transition-colors duration-300 group"
+                className="bg-slate-50 rounded-2xl p-8 transition-all duration-300 group relative overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1"
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <div className="flex items-center gap-2 text-primary group-hover:text-secondary font-medium text-sm mb-4">
+                <div className="absolute inset-0 border-2 border-transparent group-hover:border-primary/20 rounded-2xl transition-colors duration-300 pointer-events-none z-10"></div>
+                
+                <div className="relative z-20 flex items-center gap-2 text-primary font-medium text-sm mb-4">
                   <Calendar size={16} />
                   <span>{news.date}</span>
                 </div>
-                <h4 className="text-xl font-bold mb-3 font-heading group-hover:text-white text-slate-900">{news.title}</h4>
-                <p className="text-slate-600 group-hover:text-slate-200 line-clamp-3 mb-6">
+                <h4 className="relative z-20 text-xl font-bold mb-3 font-heading text-slate-900 group-hover:text-primary transition-colors">{news.title}</h4>
+                <p className="relative z-20 text-slate-600 line-clamp-3 mb-6">
                   {news.description}
                 </p>
-                <button 
-                  onClick={() => setSelectedNews(news)}
-                  className="flex items-center gap-2 text-sm font-bold text-slate-800 group-hover:text-white"
-                >
-                  Read More <ArrowRight size={16} />
-                </button>
+                <MagneticWrapper className="relative z-20 w-max">
+                  <button 
+                    onClick={() => setSelectedNews(news)}
+                    className="flex items-center gap-2 text-sm font-bold text-slate-800 group-hover:text-primary transition-colors"
+                  >
+                    Read More <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </MagneticWrapper>
               </motion.div>
             ))}
           </div>
@@ -482,17 +641,21 @@ const Home = () => {
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-3xl md:text-5xl font-bold font-heading mb-6">Ready to shape your child's future?</h2>
+          <h2 className="text-3xl md:text-5xl font-bold font-heading mb-6 text-white">Ready to shape your child's future?</h2>
           <p className="text-xl text-primary-200 mb-10 max-w-2xl mx-auto text-slate-200">
             Join the Mount Summer family and give your child the foundation they need to succeed in life.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/admissions" className="bg-secondary text-primary font-bold py-4 px-10 rounded-full hover:bg-secondary-light transition-all transform hover:scale-105 shadow-lg">
-              Apply Now
-            </Link>
-            <Link to="/contact" className="bg-primary-dark text-white font-bold py-4 px-10 rounded-full hover:bg-slate-800 border border-primary-light transition-all">
-              Schedule a Visit
-            </Link>
+            <MagneticWrapper>
+              <Link to="/admissions" className="bg-secondary text-primary font-bold py-4 px-10 rounded-full hover:bg-secondary-light transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:shadow-[0_0_30px_rgba(245,158,11,0.5)] block">
+                Apply Now
+              </Link>
+            </MagneticWrapper>
+            <MagneticWrapper>
+              <Link to="/contact" className="bg-primary-dark text-white font-bold py-4 px-10 rounded-full hover:bg-slate-800 border border-primary-light transition-all block">
+                Schedule a Visit
+              </Link>
+            </MagneticWrapper>
           </div>
         </motion.div>
       </section>
@@ -512,7 +675,7 @@ const Home = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white rounded-3xl shadow-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto z-10"
+              className="relative bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto z-10"
             >
               <button 
                 onClick={() => setSelectedNews(null)}
@@ -571,7 +734,7 @@ const Home = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-slate-50 rounded-3xl shadow-2xl p-6 md:p-10 max-w-4xl w-full max-h-[90vh] overflow-y-auto z-10"
+              className="relative bg-slate-50 rounded-2xl shadow-2xl p-6 md:p-10 max-w-4xl w-full max-h-[90vh] overflow-y-auto z-10"
             >
               <div className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">
                 <h3 className="text-3xl font-bold font-heading text-slate-900">All News & Announcements</h3>

@@ -1,10 +1,10 @@
 import { BookOpen, Users, Trophy, Award, Microscope, Monitor, Bus, ShieldCheck } from 'lucide-react';
 
 export const statsData = [
-  { id: 1, number: '1500+', label: 'Happy Students', icon: <Users size={32} /> },
-  { id: 2, number: '100+', label: 'Expert Teachers', icon: <Award size={32} /> },
-  { id: 3, number: '50+', label: 'Smart Classrooms', icon: <Monitor size={32} /> },
-  { id: 4, number: '25+', label: 'Years of Excellence', icon: <Trophy size={32} /> },
+  { id: 1, number: 4000, suffix: '+', label: 'Happy Students', icon: <Users size={32} /> },
+  { id: 2, number: 100, suffix: '+', label: 'Expert Teachers', icon: <Award size={32} /> },
+  { id: 3, number: 50, suffix: '+', label: 'Smart Classrooms', icon: <Monitor size={32} /> },
+  { id: 4, number: 25, suffix: '+', label: 'Years of Excellence', icon: <Trophy size={32} /> },
 ];
 
 export const highlightsData = [

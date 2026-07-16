@@ -8,19 +8,24 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1E40AF', // Deep Blue
+          DEFAULT: '#1E3A8A', // Trust Blue
           light: '#3B82F6',
-          dark: '#1E3A8A',
+          dark: '#1E40AF',
         },
         secondary: {
-          DEFAULT: '#F59E0B', // Golden Yellow
-          light: '#FCD34D',
-          dark: '#D97706',
+          DEFAULT: '#16A34A', // Growth Green
+          light: '#22C55E',
+          dark: '#15803D',
+        },
+        accent: {
+          DEFAULT: '#F97316', // Warm Orange CTA
+          light: '#FB923C',
+          dark: '#EA580C',
         }
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        heading: ['Outfit', 'sans-serif'],
+        heading: ['Poppins', 'sans-serif'],
       },
       animation: {
         'fade-in-up': 'fadeInUp 0.8s ease-out',
