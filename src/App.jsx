@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import PageTransition from './components/PageTransition';
 import ScrollProgress from './components/ScrollProgress';
 import ScrollToTop from './components/ScrollToTop';
+import WhatsAppButton from './components/WhatsAppButton';
 
 // Page Placeholders (We will implement these shortly)
 import Home from './pages/Home';
@@ -53,6 +54,7 @@ function App() {
           <AnimatedRoutes />
         </main>
         <ConditionalFooter />
+        <WhatsAppButton />
       </div>
     </Router>
   );
