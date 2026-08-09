@@ -1,6 +1,52 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, ArrowRight } from 'lucide-react';
+
+const VisitorBadge = () => {
+  const [count, setCount] = useState(0);
+  const hasRun = useRef(false);
+
+  useEffect(() => {
+    if (hasRun.current) return;
+    hasRun.current = true;
+
+    // Changed the storage key so it completely resets the buggy 1200+ number back to 0
+    const currentCount = parseInt(localStorage.getItem('ms_visitors_real') || '0', 10);
+    const newCount = currentCount + 1;
+    localStorage.setItem('ms_visitors_real', newCount.toString());
+    
+    animateCount(newCount);
+  }, []);
+
+  const animateCount = (target) => {
+    let start = 0;
+    const duration = 1000; // 1 second for snappy animation
+    const interval = 30;
+    const steps = duration / interval;
+    const increment = Math.max(1, Math.ceil(target / steps));
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= target) {
+        setCount(target);
+        clearInterval(timer);
+      } else {
+        setCount(start);
+      }
+    }, interval);
+  };
+
+  return (
+    <div className="flex h-5 items-center rounded overflow-hidden shadow-sm text-[11px] tracking-wide font-sans font-medium" style={{ textShadow: "0 1px 0 rgba(1,1,1,0.3)" }}>
+      <div className="bg-[#555] text-white px-2 flex items-center h-full">
+        visitors
+      </div>
+      <div className="bg-[#f97316] text-white px-2 flex items-center h-full font-bold">
+        {count}
+      </div>
+    </div>
+  );
+};
 
 const Footer = () => {
   return (
@@ -9,8 +55,15 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 mb-16">
           {/* About */}
           <div className="col-span-1 lg:col-span-1">
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-4 mb-6">
               <img src="./logo.png" alt="School Logo" className="h-20 w-auto object-contain bg-white rounded-2xl p-2 shadow-soft" />
+              <div className="flex flex-col gap-1.5 border-l-2 border-slate-700 pl-4 py-1">
+                <div className="flex items-center gap-2 text-slate-300 text-sm font-medium">
+                  <img src="/eye.png" alt="Eye Symbol" className="w-10 h-auto opacity-90" style={{ filter: 'grayscale(100%) invert(100%) contrast(500%)', mixBlendMode: 'screen' }} />
+                  <span>Total Visitors</span>
+                </div>
+                <VisitorBadge />
+              </div>
             </div>
             <p className="mb-8 leading-relaxed text-sm text-slate-400">
               Nurturing minds, building character, and empowering the next generation of leaders through quality education and holistic development.
