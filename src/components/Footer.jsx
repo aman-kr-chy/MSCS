@@ -74,6 +74,9 @@ const Footer = () => {
             <Link to="#" className="hover:text-accent transition-colors">Privacy Policy</Link>
             <Link to="#" className="hover:text-accent transition-colors">Terms of Service</Link>
           </div>
+          <p className="text-accent font-bold text-sm sm:text-base mt-2">
+            Designed And Developed By Aman Kumar (Contact: <a href="mailto:amankumar.web.pc@gmail.com" className="underline hover:text-white transition-colors">amankumar.web.pc@gmail.com</a>)
+          </p>
         </div>
       </div>
     </footer>
